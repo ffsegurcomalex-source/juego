@@ -6,6 +6,8 @@
 </head><body><p id="m">Conectando...</p>
 <script>
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+let key = localStorage.getItem("sr3d_key");
+if (!key) { key = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join(""); localStorage.setItem("sr3d_key", key); }
 const msg = document.getElementById("m"), OFF = "Juego en actualización. Servidor OFF.";
 let frame = null, fails = 0;
 const show = t => { if (frame) { frame.remove(); frame = null; } msg.textContent = t; if (!msg.isConnected) document.body.appendChild(msg); };
@@ -21,7 +23,7 @@ async function check() {
       if (frame) frame.remove();
       frame = document.createElement("iframe"); frame.dataset.u = u;
       frame.allow = "fullscreen; autoplay; gamepad; clipboard-write"; frame.allowFullscreen = true;
-      frame.src = u + "/"; msg.remove(); document.body.appendChild(frame);
+      frame.src = u + "/#k=" + key; msg.remove(); document.body.appendChild(frame);
     }
   } catch (e) { if (!frame || ++fails >= 3) show(OFF); }
   setTimeout(check, frame ? 90000 : 15000);
