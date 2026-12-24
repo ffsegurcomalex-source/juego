@@ -6,12 +6,25 @@
 </head><body><p id="m">Conectando...</p>
 <script>
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
-fetch("https://api.github.com/repos/ffsegurcomalex-source/juego/contents/url.txt", { cache: "no-store", headers: { Accept: "application/vnd.github.raw+json" } })
-  .then(r => r.ok ? r : fetch("url.txt?" + Date.now(), { cache: "no-store" }))
-  .then(r => r.text()).then(u => {
-    const f = document.createElement("iframe");
-    f.allow = "fullscreen; autoplay; gamepad; clipboard-write"; f.allowFullscreen = true;
-    f.src = u.trim() + "/";
-    document.getElementById("m").replaceWith(f);
-  }).catch(() => document.getElementById("m").textContent = "Sin conexión. Cierra y vuelve a abrir.");
+const msg = document.getElementById("m"), OFF = "Juego en actualización. Servidor OFF.";
+let frame = null, fails = 0;
+const show = t => { if (frame) { frame.remove(); frame = null; } msg.textContent = t; if (!msg.isConnected) document.body.appendChild(msg); };
+async function check() {
+  try {
+    let r = await fetch("https://api.github.com/repos/ffsegurcomalex-source/juego/contents/url.txt", { cache: "no-store", headers: { Accept: "application/vnd.github.raw+json" } });
+    if (!r.ok) r = await fetch("url.txt?" + Date.now(), { cache: "no-store" });
+    const u = (await r.text()).trim();
+    if (u === "OFF") throw 0;
+    if (!(await fetch(u + "/api/health", { cache: "no-store" })).ok) throw 0;
+    fails = 0;
+    if (!frame || frame.dataset.u !== u) {
+      if (frame) frame.remove();
+      frame = document.createElement("iframe"); frame.dataset.u = u;
+      frame.allow = "fullscreen; autoplay; gamepad; clipboard-write"; frame.allowFullscreen = true;
+      frame.src = u + "/"; msg.remove(); document.body.appendChild(frame);
+    }
+  } catch (e) { if (!frame || ++fails >= 3) show(OFF); }
+  setTimeout(check, frame ? 90000 : 15000);
+}
+check();
 </script></body></html>
