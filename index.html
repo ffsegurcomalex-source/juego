@@ -1,1 +1,17 @@
-<!doctype html><meta charset="utf-8"><title>Juego</title><p>Conectando...</p><script>location.replace("https://recruitment-circuit-aqua-monitoring.trycloudflare.com/"+location.hash)</script>
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Subway Runner</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font-family:sans-serif}iframe{border:0;width:100%;height:100%}p{text-align:center;padding:40px 16px}</style>
+</head><body><p id="m">Conectando...</p>
+<script>
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+fetch("https://api.github.com/repos/ffsegurcomalex-source/juego/contents/url.txt", { cache: "no-store", headers: { Accept: "application/vnd.github.raw+json" } })
+  .then(r => r.ok ? r : fetch("url.txt?" + Date.now(), { cache: "no-store" }))
+  .then(r => r.text()).then(u => {
+    const f = document.createElement("iframe");
+    f.allow = "fullscreen; autoplay; gamepad; clipboard-write"; f.allowFullscreen = true;
+    f.src = u.trim() + "/";
+    document.getElementById("m").replaceWith(f);
+  }).catch(() => document.getElementById("m").textContent = "Sin conexión. Cierra y vuelve a abrir.");
+</script></body></html>
